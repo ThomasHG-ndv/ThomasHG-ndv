@@ -1,0 +1,631 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="ndv-title" aria-describedby="ndv-desc">
+  <title id="ndv-title">nodova/ : le point veille sur trois serveurs, un site en ligne et une sauvegarde hébergée en France</title>
+  <desc id="ndv-desc">Animation en boucle : les requêtes partent des serveurs vers le site, le statut passe au vert, puis une sauvegarde rejoint un nuage hébergé en France.</desc>
+
+  <!--
+    Le point, the Nodova mascot, keeping an eye on the stack.
+
+    Fully self-contained: GitHub serves README images through <img>, which
+    rules out scripts, web fonts and external files. Motion is plain CSS,
+    plus SMIL where packets have to follow the wires.
+
+    One 8 s loop, so in the keyframes below 1% = 80 ms:
+      0.3 s  first wave of requests leaves the rack
+      1.6 s  requests reach the site
+      2.1 s  light sweep, status turns green
+      2.4 s  the mascot hops
+      3.5 s  blink
+      3.9 s  backup leaves for the FR cloud
+      5.0 s  second wave of requests
+      5.3 s  backup lands, small hop
+      6.2 s  double blink
+      7.3 s  status resets for the next loop
+  -->
+
+  <style>
+    :root {
+      /* The SMIL animations hard-code dur="8s": keep them in sync */
+      --ndv-loop: 8s;
+
+      --ndv-night: #070918;
+      --ndv-ink: #f2f4ff;
+      --ndv-lavender: #aebbff;
+      --ndv-periwinkle: #8ea0ff;
+      --ndv-blue: #4c68ff;
+      --ndv-royal: #2340d8;
+      --ndv-green: #3ddc97;
+    }
+
+    /* Paint utilities: color only, opacity and geometry stay on the elements */
+    .ndv-fill-night { fill: var(--ndv-night); }
+    .ndv-fill-ink { fill: var(--ndv-ink); }
+    .ndv-fill-lavender { fill: var(--ndv-lavender); }
+    .ndv-fill-periwinkle { fill: var(--ndv-periwinkle); }
+    .ndv-fill-blue { fill: var(--ndv-blue); }
+    .ndv-fill-royal { fill: var(--ndv-royal); }
+    .ndv-fill-green { fill: var(--ndv-green); }
+    .ndv-stroke-lavender { stroke: var(--ndv-lavender); }
+    .ndv-stroke-periwinkle { stroke: var(--ndv-periwinkle); }
+    .ndv-stroke-green { stroke: var(--ndv-green); }
+
+    /* SVG transforms pivot on the canvas origin by default */
+    .ndv-origin-center { transform-box: fill-box; transform-origin: 50% 50%; }
+    .ndv-origin-bottom { transform-box: fill-box; transform-origin: 50% 100%; }
+
+    .ndv-float { animation: ndv-float 4s ease-in-out infinite; }
+
+    @keyframes ndv-float {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-4px) rotate(-1deg); }
+    }
+
+    /* Rack: --phase (0 to 1) offsets each server so the LEDs never blink in unison */
+    .ndv-led-activity {
+      animation: ndv-led-flicker 2s steps(1, end) infinite;
+      animation-delay: calc(var(--phase, 0) * -2s);
+    }
+    .ndv-led-health {
+      animation: ndv-led-pulse 4s ease-in-out infinite;
+      animation-delay: calc(var(--phase, 0) * -4s);
+    }
+
+    @keyframes ndv-led-flicker {
+      0% { opacity: 1; }
+      8% { opacity: 0.25; }
+      14%, 38% { opacity: 1; }
+      42% { opacity: 0.3; }
+      47% { opacity: 1; }
+      60% { opacity: 0.25; }
+      63% { opacity: 1; }
+      66% { opacity: 0.35; }
+      70%, 100% { opacity: 1; }
+    }
+
+    @keyframes ndv-led-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Mascot: one wrapper per motion so the transforms compose */
+    .ndv-mascot__hop { animation: ndv-hop var(--ndv-loop) infinite; }
+    .ndv-mascot__lean { animation: ndv-lean var(--ndv-loop) cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    .ndv-mascot__squash { animation: ndv-squash var(--ndv-loop) ease-in-out infinite; }
+    .ndv-mascot__breath { animation: ndv-breath var(--ndv-loop) ease-in-out infinite; }
+    .ndv-mascot__gaze { animation: ndv-gaze var(--ndv-loop) cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .ndv-mascot__blink { animation: ndv-blink var(--ndv-loop) linear infinite; }
+    .ndv-mascot__shadow { animation: ndv-shadow var(--ndv-loop) infinite; }
+
+    /* Two hops (site served, backup landed): ease-out going up, ease-in coming down */
+    @keyframes ndv-hop {
+      0%, 30%, 33%, 67.5% { transform: translateY(0); animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+      31.5% { transform: translateY(-16px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+      68.6% { transform: translateY(-10px); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+      69.75%, 100% { transform: translateY(0); }
+    }
+
+    /* The contact shadow shrinks and fades while the mascot is in the air */
+    @keyframes ndv-shadow {
+      0%, 30%, 33%, 67.5%, 69.75%, 100% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+      31.5% { transform: scale(0.8); opacity: 0.8; animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+      68.6% { transform: scale(0.86); opacity: 0.86; animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+    }
+
+    /* Damped squash and stretch on each landing */
+    @keyframes ndv-squash {
+      0%, 33%, 40.5%, 69.75%, 75%, 100% { transform: scale(1, 1); }
+      34.1% { transform: scale(1.042, 0.94); }
+      36.5% { transform: scale(0.989, 1.016); }
+      38.9% { transform: scale(1.003, 0.996); }
+      70.7% { transform: scale(1.028, 0.96); }
+      73% { transform: scale(0.993, 1.01); }
+    }
+
+    @keyframes ndv-breath {
+      0%, 33.333%, 66.667%, 100% { transform: scale(1.006, 0.988); }
+      16.667%, 50%, 83.333% { transform: scale(0.994, 1.012); }
+    }
+
+    /* Leans towards whatever it is watching */
+    @keyframes ndv-lean {
+      0%, 5%, 95.5%, 100% { transform: translate(0, 0) rotate(0); }
+      9.5% { transform: translate(1px, 0.3px) rotate(1.4deg); }
+      23%, 28.5% { transform: translate(1.4px, 0) rotate(1.8deg); }
+      32.5%, 39% { transform: translate(1.2px, 0.6px) rotate(2deg); }
+      42.5%, 46% { transform: translate(1.2px, 0) rotate(1.6deg); }
+      50%, 57% { transform: translate(0.8px, -1.2px) rotate(0.6deg); }
+      64.5%, 69% { transform: translate(1.4px, -0.8px) rotate(1.6deg); }
+      73%, 89% { transform: translate(1.2px, 0.3px) rotate(1.6deg); }
+    }
+
+    /* Eyes follow the action: requests, site, cloud, then back */
+    @keyframes ndv-gaze {
+      0%, 3.75% { transform: translate(2px, 0); }
+      8% { transform: translate(5px, 2px); }
+      15% { transform: translate(6px, 1px); }
+      22%, 27.5% { transform: translate(7px, 0); }
+      31%, 38% { transform: translate(6px, 3px); }
+      41%, 45% { transform: translate(6px, 0); }
+      48.5% { transform: translate(4px, -6px); }
+      56% { transform: translate(5px, -6px); }
+      63%, 68% { transform: translate(7px, -4px); }
+      71.5% { transform: translate(6px, 1px); }
+      80%, 88% { transform: translate(7px, 0); }
+      94%, 100% { transform: translate(2px, 0); }
+    }
+
+    @keyframes ndv-blink {
+      0%, 42.5%, 45.375%, 76.25%, 79.125%, 80.25%, 83.125%, 100% { transform: scaleY(1); }
+      43.375%, 44%, 77.125%, 77.75%, 81.125%, 81.75% { transform: scaleY(0.1); }
+    }
+
+    /* Site */
+    .ndv-site__port { animation: ndv-port var(--ndv-loop) ease-in-out infinite; }
+    .ndv-site__sweep { animation: ndv-sweep var(--ndv-loop) cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+
+    /* Three pulses per wave, one per incoming request */
+    @keyframes ndv-port {
+      0%, 19%, 30%, 78%, 89%, 100% { opacity: 0; }
+      20.5%, 23.5%, 26.5%, 79.5%, 82.5%, 85.5% { opacity: 1; }
+      22%, 25%, 81%, 84% { opacity: 0.35; }
+    }
+
+    @keyframes ndv-sweep {
+      0%, 26.5% { transform: translateX(0); }
+      37%, 100% { transform: translateX(560px); }
+    }
+
+    /* Uptime status */
+    .ndv-status__pending { animation: ndv-pending var(--ndv-loop) linear infinite; }
+    .ndv-status__ring { animation: ndv-ring var(--ndv-loop) cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    .ndv-status__ok { animation: ndv-ok var(--ndv-loop) infinite; }
+
+    /* Each dot trails the previous one by 150 ms */
+    .ndv-status__dot {
+      animation: ndv-dot 1s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 150ms - 1s);
+    }
+
+    /* Bars fill left to right, 30 ms apart */
+    .ndv-status__bars rect {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: ndv-bar var(--ndv-loop) cubic-bezier(0.23, 1, 0.32, 1) infinite;
+      animation-delay: calc(var(--i) * 30ms - 390ms);
+    }
+
+    @keyframes ndv-pending {
+      0%, 26.5%, 93%, 100% { opacity: 1; }
+      27.5%, 91% { opacity: 0; }
+    }
+
+    @keyframes ndv-dot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-2.5px); opacity: 1; }
+    }
+
+    @keyframes ndv-ring {
+      0%, 27.5% { opacity: 0; transform: scale(1); }
+      28% { opacity: 0.8; transform: scale(1); }
+      40% { opacity: 0; transform: scale(2.8); }
+      41%, 100% { opacity: 0; transform: scale(1); }
+    }
+
+    @keyframes ndv-ok {
+      0%, 27.5% { opacity: 0; transform: scale(0.5); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+      30.5%, 91% { opacity: 1; transform: scale(1); animation-timing-function: ease-in; }
+      93.5%, 100% { opacity: 0; transform: scale(0.5); }
+    }
+
+    @keyframes ndv-bar {
+      0%, 33.375% { opacity: 0; transform: scaleY(0.3); }
+      35.875%, 95.875% { opacity: 1; transform: scaleY(1); }
+      98.375%, 100% { opacity: 0; transform: scaleY(0.3); }
+    }
+
+    /* Backup cloud */
+    .ndv-cloud { animation: ndv-cloud-pop var(--ndv-loop) cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    .ndv-cloud__glow { animation: ndv-cloud-glow var(--ndv-loop) ease-in-out infinite; }
+
+    @keyframes ndv-cloud-pop {
+      0%, 66%, 72%, 100% { transform: scale(1); }
+      68.5% { transform: scale(1.05); }
+    }
+
+    @keyframes ndv-cloud-glow {
+      0%, 65.5%, 80%, 100% { opacity: 0; }
+      67.5% { opacity: 1; }
+    }
+
+    /* Reduced motion: freeze on a representative frame */
+    .ndv-packets-still { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .ndv-packets { display: none; }
+      .ndv-packets-still { display: inline; }
+    }
+  </style>
+
+  <defs>
+    <!-- Backdrop -->
+    <radialGradient id="ndv-bg-halo" cx="1010" cy="-20" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c2c94" stop-opacity=".6"/>
+      <stop offset=".45" stop-color="#0e1a5c" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#0e1a5c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ndv-bg-aura" cx="250" cy="140" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2340d8" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#2340d8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ndv-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle class="ndv-fill-lavender" cx="12" cy="12" r=".9" fill-opacity=".12"/>
+    </pattern>
+    <radialGradient id="ndv-grid-fade" cx="560" cy="200" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="ndv-grid-mask">
+      <rect width="1200" height="400" fill="url(#ndv-grid-fade)"/>
+    </mask>
+    <radialGradient id="ndv-contact-shadow">
+      <stop offset="0" stop-color="#000" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Rack -->
+    <linearGradient id="ndv-server-hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3376"/>
+      <stop offset=".27" stop-color="#181f55"/>
+      <stop offset="1" stop-color="#080b24"/>
+    </linearGradient>
+    <linearGradient id="ndv-server-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171d4f"/>
+      <stop offset="1" stop-color="#0d1135"/>
+    </linearGradient>
+    <radialGradient id="ndv-led-glow-blue">
+      <stop offset="0" stop-color="#6e86ff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#6e86ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ndv-led-glow-green">
+      <stop offset="0" stop-color="#3ddc97" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#3ddc97" stop-opacity="0"/>
+    </radialGradient>
+
+    <g id="ndv-server">
+      <path fill="url(#ndv-server-hull)" d="M0 28A10 10 0 0 1 2.93 20.93L20.93 2.93A10 10 0 0 1 28 0H258A10 10 0 0 1 268 10V38A10 10 0 0 1 265.07 45.07L247.07 63.07A10 10 0 0 1 240 66H10A10 10 0 0 1 0 56Z"/>
+      <rect y="18" width="250" height="48" rx="10" fill="url(#ndv-server-face)"/>
+      <path class="ndv-stroke-lavender" stroke-opacity=".28" d="M10 18.6H240"/>
+      <rect class="ndv-stroke-lavender" x="50" y="34" width="66" height="16" rx="4" fill="#04051a" stroke-opacity=".1"/>
+      <rect class="ndv-fill-blue" x="56" y="40" width="20" height="4" rx="2" fill-opacity=".85"/>
+      <rect class="ndv-fill-blue" x="80" y="40" width="10" height="4" rx="2" fill-opacity=".4"/>
+      <path class="ndv-stroke-lavender" stroke-opacity=".16" stroke-width="2" stroke-linecap="round" d="M136 33v18m8-18v18m8-18v18m8-18v18m8-18v18m8-18v18m8-18v18m8-18v18m8-18v18m8-18v18m8-18v18m8-18v18"/>
+    </g>
+    <g id="ndv-led-blue">
+      <circle r="8" fill="url(#ndv-led-glow-blue)"/>
+      <circle class="ndv-fill-periwinkle" r="3.2"/>
+    </g>
+    <g id="ndv-led-green">
+      <circle r="8" fill="url(#ndv-led-glow-green)"/>
+      <circle class="ndv-fill-green" r="3.2"/>
+    </g>
+
+    <!-- Traffic -->
+    <radialGradient id="ndv-request-glow">
+      <stop offset="0" stop-color="#8ea0ff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#4c68ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ndv-backup-glow">
+      <stop offset="0" stop-color="#aebbff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#aebbff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="ndv-request">
+      <ellipse rx="22" ry="7" fill="url(#ndv-request-glow)"/>
+      <rect class="ndv-fill-ink" x="-7.5" y="-1.9" width="15" height="3.8" rx="1.9"/>
+    </g>
+    <g id="ndv-backup">
+      <circle r="11" fill="url(#ndv-backup-glow)"/>
+      <rect class="ndv-fill-lavender" x="-4.5" y="-4.5" width="9" height="9" rx="2"/>
+    </g>
+
+    <!-- Backup cloud -->
+    <linearGradient id="ndv-cloud-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#18205a"/>
+      <stop offset="1" stop-color="#0c1033"/>
+    </linearGradient>
+    <radialGradient id="ndv-cloud-glow" cx="604" cy="78" r="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4c68ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#4c68ff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="ndv-cloud-shape" d="M566 98H644A14 14 0 0 0 645.9 70.13A18 18 0 0 0 618.81 56.53A24 24 0 0 0 572.22 67.26A16 16 0 1 0 566 98Z"/>
+
+    <!-- Mascot -->
+    <radialGradient id="ndv-mascot-glow" cx="236" cy="150" r="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2340d8" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#2340d8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ndv-mascot-spill">
+      <stop offset="0" stop-color="#4c68ff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#4c68ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ndv-mascot-hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d47dc"/>
+      <stop offset=".5" stop-color="#1a2da8"/>
+      <stop offset="1" stop-color="#0f1b74"/>
+    </linearGradient>
+    <linearGradient id="ndv-mascot-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9aabff"/>
+      <stop offset="1" stop-color="#5c77ff"/>
+    </linearGradient>
+    <linearGradient id="ndv-mascot-face" x1="0" y1="0" x2=".25" y2="1">
+      <stop offset="0" stop-color="#3a57f6"/>
+      <stop offset=".55" stop-color="#2340d8"/>
+      <stop offset="1" stop-color="#1a2fb6"/>
+    </linearGradient>
+    <linearGradient id="ndv-mascot-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ndv-mascot-eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#f4f6fe"/>
+      <stop offset="1" stop-color="#dee4f9"/>
+    </linearGradient>
+    <g id="ndv-eye">
+      <rect y="1" width="10.5" height="21" rx="5.25" fill="#0e1a5c" fill-opacity=".35"/>
+      <rect width="10.5" height="21" rx="5.25" fill="url(#ndv-mascot-eye)"/>
+    </g>
+
+    <!-- Site -->
+    <linearGradient id="ndv-window-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111750"/>
+      <stop offset="1" stop-color="#0a0d2c"/>
+    </linearGradient>
+    <linearGradient id="ndv-hero-fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d33b4"/>
+      <stop offset="1" stop-color="#0c1340"/>
+    </linearGradient>
+    <linearGradient id="ndv-glass-fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#aebbff"/>
+      <stop offset=".5" stop-color="#4c68ff"/>
+      <stop offset="1" stop-color="#2340d8"/>
+    </linearGradient>
+    <linearGradient id="ndv-sweep-fill" x1="648" y1="200" x2="706.4" y2="226.1" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4c68ff" stop-opacity="0"/>
+      <stop offset=".75" stop-color="#4c68ff" stop-opacity=".22"/>
+      <stop offset=".97" stop-color="#aebbff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#aebbff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="ndv-window-clip">
+      <rect x="770" y="92" width="340" height="216" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <!-- Backdrop -->
+  <rect class="ndv-fill-night" width="1200" height="400" rx="16"/>
+  <rect width="1200" height="400" rx="16" fill="url(#ndv-bg-halo)"/>
+  <rect width="1200" height="400" rx="16" fill="url(#ndv-grid)" mask="url(#ndv-grid-mask)"/>
+  <rect width="1200" height="400" rx="16" fill="url(#ndv-bg-aura)"/>
+
+  <!-- Network -->
+  <g class="ndv-stroke-lavender" fill="none" stroke-opacity=".16" stroke-width="1.5">
+    <path id="ndv-wire-top" d="M386 186H470C580 186 580 200 690 200H770"/>
+    <path id="ndv-wire-mid" d="M386 246H470C590 246 580 200 690 200H770"/>
+    <path id="ndv-wire-bottom" d="M386 306H470C600 306 580 200 690 200H770"/>
+  </g>
+  <path id="ndv-wire-backup" class="ndv-stroke-lavender" fill="none" stroke-opacity=".38" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 7" d="M372 156V112Q372 80 404 80H562"/>
+  <g class="ndv-stroke-lavender" fill="#0c1030" stroke-opacity=".4" stroke-width="1.5">
+    <circle cx="386" cy="186" r="3"/>
+    <circle cx="386" cy="246" r="3"/>
+    <circle cx="386" cy="306" r="3"/>
+    <circle cx="372" cy="156" r="3"/>
+  </g>
+
+  <!-- Packets: SMIL rather than CSS so each one reuses its wire through <mpath> -->
+  <g class="ndv-packets">
+    <!-- First wave -->
+    <g opacity="0">
+      <use href="#ndv-request"/>
+      <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" calcMode="spline" keySplines="0 0 1 1;.65 0 .35 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0;0.04;0.2;1">
+        <mpath href="#ndv-wire-top"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.04;0.05;0.18;0.2;1"/>
+    </g>
+    <g opacity="0">
+      <use href="#ndv-request"/>
+      <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" calcMode="spline" keySplines="0 0 1 1;.65 0 .35 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0;0.07;0.23;1">
+        <mpath href="#ndv-wire-mid"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.07;0.08;0.21;0.23;1"/>
+    </g>
+    <g opacity="0">
+      <use href="#ndv-request"/>
+      <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" calcMode="spline" keySplines="0 0 1 1;.65 0 .35 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0;0.1;0.26;1">
+        <mpath href="#ndv-wire-bottom"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1;0.12;0.24;0.26;1"/>
+    </g>
+    <!-- Second wave -->
+    <g opacity="0">
+      <use href="#ndv-request"/>
+      <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" calcMode="spline" keySplines="0 0 1 1;.65 0 .35 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0;0.62;0.79;1">
+        <mpath href="#ndv-wire-top"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.62;0.64;0.77;0.79;1"/>
+    </g>
+    <g opacity="0">
+      <use href="#ndv-request"/>
+      <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" calcMode="spline" keySplines="0 0 1 1;.65 0 .35 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0;0.66;0.82;1">
+        <mpath href="#ndv-wire-mid"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.66;0.67;0.8;0.82;1"/>
+    </g>
+    <g opacity="0">
+      <use href="#ndv-request"/>
+      <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" calcMode="spline" keySplines="0 0 1 1;.65 0 .35 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0;0.69;0.85;1">
+        <mpath href="#ndv-wire-bottom"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.69;0.7;0.83;0.85;1"/>
+    </g>
+    <!-- Backup -->
+    <g opacity="0">
+      <use href="#ndv-backup"/>
+      <animateMotion dur="8s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.65 0 .35 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0;0.49;0.66;1">
+        <mpath href="#ndv-wire-backup"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.49;0.51;0.64;0.66;1"/>
+    </g>
+  </g>
+  <g class="ndv-packets-still">
+    <use href="#ndv-request" x="566.69" y="191.33"/>
+    <use href="#ndv-request" x="591.62" y="219.56"/>
+    <use href="#ndv-backup" x="372" y="128"/>
+  </g>
+
+  <!-- Backup cloud -->
+  <g class="ndv-float ndv-origin-center" style="animation-delay: -1s">
+    <g class="ndv-cloud ndv-origin-center">
+      <use class="ndv-stroke-lavender" href="#ndv-cloud-shape" fill="url(#ndv-cloud-fill)" stroke-opacity=".32" stroke-width="1.5"/>
+      <use class="ndv-cloud__glow ndv-stroke-periwinkle" href="#ndv-cloud-shape" fill="url(#ndv-cloud-glow)" stroke-width="1.5" opacity="0"/>
+      <path fill="#c9d2ff" d="M594.4 90.5V79.6H602.7V81.8H596.7L597 81.4V90.5ZM596.4 86.3V84.3H602.1V86.3ZM604.2 90.5V79.6H610.3Q611 79.6 611.6 79.7Q612.2 79.8 612.6 80.1Q613.1 80.3 613.4 80.7Q613.7 81 613.9 81.5Q614 82 614 82.6Q614 83.6 613.5 84.3Q612.9 85 612 85.3V85.4Q612.6 85.5 613 85.7Q613.4 86 613.6 86.4Q613.8 86.9 613.8 87.5V89.3Q613.8 89.6 613.8 89.9Q613.8 90.2 613.9 90.5H611.3Q611.2 90.3 611.1 90Q611.1 89.7 611.1 89.3V87.9Q611.1 87.5 611 87.2Q610.8 86.9 610.5 86.7Q610.2 86.6 609.5 86.6H606.7V84.5H609.6Q610.5 84.5 610.9 84.1Q611.3 83.7 611.3 83.1Q611.3 82.7 611.2 82.4Q611.1 82.2 610.8 82Q610.6 81.8 610.3 81.8Q610 81.7 609.6 81.7H606.9V90.5Z"/>
+    </g>
+  </g>
+
+  <!-- Rack, bottom-up so each chassis overlaps the one below -->
+  <ellipse cx="240" cy="356" rx="170" ry="16" fill="url(#ndv-contact-shadow)"/>
+  <g transform="translate(110 282)" style="--phase: .65">
+    <use href="#ndv-server"/>
+    <use class="ndv-led-activity" href="#ndv-led-blue" x="22" y="42"/>
+    <use class="ndv-led-health" href="#ndv-led-green" x="35" y="42"/>
+  </g>
+  <g transform="translate(110 222)" style="--phase: .35">
+    <use href="#ndv-server"/>
+    <use class="ndv-led-activity" href="#ndv-led-blue" x="22" y="42"/>
+    <use class="ndv-led-health" href="#ndv-led-green" x="35" y="42"/>
+  </g>
+  <g transform="translate(110 162)">
+    <use href="#ndv-server"/>
+    <use class="ndv-led-activity" href="#ndv-led-blue" x="22" y="42"/>
+    <use class="ndv-led-health" href="#ndv-led-green" x="35" y="42"/>
+  </g>
+
+  <!-- Mascot -->
+  <circle cx="236" cy="150" r="80" fill="url(#ndv-mascot-glow)"/>
+  <ellipse cx="252" cy="170" rx="110" ry="11" fill="url(#ndv-mascot-spill)"/>
+  <ellipse class="ndv-mascot__shadow ndv-origin-center" cx="243" cy="176" rx="62" ry="7" fill="url(#ndv-contact-shadow)"/>
+  <g transform="translate(189 87)">
+    <g class="ndv-mascot__hop">
+      <g class="ndv-mascot__lean ndv-origin-bottom">
+        <g class="ndv-mascot__squash ndv-origin-bottom">
+          <g class="ndv-mascot__breath ndv-origin-bottom">
+            <path fill="url(#ndv-mascot-hull)" d="M0 22A22 22 0 0 1 6.44 6.44L22.44 -9.56A22 22 0 0 1 38 -16H86A22 22 0 0 1 108 6V54A22 22 0 0 1 101.56 69.56L85.56 85.56A22 22 0 0 1 70 92H22A22 22 0 0 1 0 70Z"/>
+            <path fill="url(#ndv-mascot-top)" d="M6.44 6.44L22.44 -9.56A22 22 0 0 1 38 -16H86A22 22 0 0 1 101.56 -9.56L85.56 6.44A22 22 0 0 0 70 0H22A22 22 0 0 0 6.44 6.44Z"/>
+            <rect width="92" height="92" rx="22" fill="url(#ndv-mascot-face)"/>
+            <rect x="2.5" y="2.5" width="87" height="87" rx="19.5" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>
+            <rect x="6" y="5" width="80" height="40" rx="17" fill="url(#ndv-mascot-gloss)"/>
+            <rect x="17" y="6.5" width="46" height="3.6" rx="1.8" fill="#fff" fill-opacity=".42"/>
+            <g fill="none" stroke="#fff">
+              <path stroke-opacity=".5" d="M38 -15.3H86"/>
+              <path stroke-opacity=".6" d="M22 .7H70"/>
+              <path stroke-opacity=".12" d="M91.3 22V70"/>
+            </g>
+            <!-- The transform is the resting gaze, used when motion is reduced -->
+            <g class="ndv-mascot__gaze" transform="translate(5 1)">
+              <g class="ndv-mascot__blink ndv-origin-center">
+                <use href="#ndv-eye" x="25.75" y="35.5"/>
+                <use href="#ndv-eye" x="55.75" y="35.5"/>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- Site -->
+  <ellipse cx="940" cy="318" rx="200" ry="22" fill="url(#ndv-contact-shadow)"/>
+  <rect class="ndv-stroke-lavender" x="770" y="92" width="340" height="216" rx="14" fill="url(#ndv-window-fill)" stroke-opacity=".18"/>
+  <path class="ndv-stroke-lavender" stroke-opacity=".3" d="M784 92.6H1096"/>
+  <path class="ndv-stroke-lavender" stroke-opacity=".12" d="M770 122H1110"/>
+  <g class="ndv-fill-lavender" fill-opacity=".22">
+    <circle cx="788" cy="107" r="3.5"/>
+    <circle cx="801" cy="107" r="3.5"/>
+    <circle cx="814" cy="107" r="3.5"/>
+  </g>
+  <rect class="ndv-fill-lavender" x="880" y="99" width="120" height="16" rx="8" fill-opacity=".07"/>
+  <path class="ndv-stroke-green" fill="none" stroke-width="1.3" d="M892 106v-1.5a2.5 2.5 0 0 1 5 0V106"/>
+  <rect class="ndv-fill-green" x="890.5" y="105.5" width="8" height="5.5" rx="1.2"/>
+  <rect class="ndv-fill-lavender" x="904" y="105" width="74" height="4" rx="2" fill-opacity=".32"/>
+  <g class="ndv-fill-ink" fill-opacity=".92">
+    <rect x="794" y="146" width="150" height="12" rx="6"/>
+    <rect x="794" y="165" width="104" height="12" rx="6"/>
+  </g>
+  <g class="ndv-fill-lavender" fill-opacity=".26">
+    <rect x="794" y="190" width="160" height="5" rx="2.5"/>
+    <rect x="794" y="201" width="140" height="5" rx="2.5"/>
+    <rect x="794" y="212" width="116" height="5" rx="2.5"/>
+  </g>
+  <rect class="ndv-fill-royal" x="794" y="234" width="78" height="24" rx="12"/>
+  <rect class="ndv-fill-ink" x="809" y="244" width="48" height="4" rx="2" fill-opacity=".9"/>
+  <rect class="ndv-stroke-lavender" x="880.5" y="234.5" width="64" height="23" rx="11.5" fill="none" stroke-opacity=".3"/>
+  <rect class="ndv-fill-lavender" x="896" y="244" width="33" height="4" rx="2" fill-opacity=".5"/>
+  <rect x="976" y="140" width="112" height="146" rx="12" fill="url(#ndv-hero-fill)"/>
+  <path fill="url(#ndv-glass-fill)" fill-opacity=".95" d="M1007 262L1036 166a5 5 0 0 1 4.8-3.6h9.4a3 3 0 0 1 2.9 3.9L1024 259a5 5 0 0 1-4.8 3.6h-9.4a3 3 0 0 1-2.9-3.9Z"/>
+  <path stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round" d="M1038 168l-25 82"/>
+  <g clip-path="url(#ndv-window-clip)">
+    <g class="ndv-site__sweep">
+      <path fill="url(#ndv-sweep-fill)" d="M600 308L696 92H766L670 308Z"/>
+      <path class="ndv-stroke-lavender" stroke-opacity=".6" stroke-width="1.2" d="M670 308L766 92"/>
+    </g>
+  </g>
+  <g class="ndv-site__port" opacity="0">
+    <circle cx="770" cy="200" r="14" fill="url(#ndv-request-glow)"/>
+    <circle class="ndv-fill-ink" cx="770" cy="200" r="3"/>
+  </g>
+  <circle class="ndv-stroke-lavender" cx="770" cy="200" r="3" fill="#0c1030" stroke-opacity=".5" stroke-width="1.5"/>
+
+  <!-- Uptime status -->
+  <ellipse cx="822" cy="320" rx="96" ry="10" fill="url(#ndv-contact-shadow)"/>
+  <g class="ndv-float ndv-origin-center">
+    <rect class="ndv-stroke-lavender" x="740" y="276" width="164" height="40" rx="20" fill="#0e1342" stroke-opacity=".22"/>
+    <path class="ndv-stroke-lavender" stroke-opacity=".25" d="M760 276.6H884"/>
+    <path class="ndv-stroke-lavender" fill="none" stroke-opacity=".16" stroke-width="3.5" stroke-linecap="round" d="M783.75 290.75v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5m7.5-10.5v10.5"/>
+    <g class="ndv-status__pending" opacity="0">
+      <circle class="ndv-stroke-lavender" cx="760" cy="296" r="9.5" fill="none" stroke-opacity=".25" stroke-width="1.5"/>
+      <g class="ndv-fill-lavender">
+        <circle class="ndv-status__dot" cx="756" cy="296" r="1.5" style="--i: 0"/>
+        <circle class="ndv-status__dot" cx="760" cy="296" r="1.5" style="--i: 1"/>
+        <circle class="ndv-status__dot" cx="764" cy="296" r="1.5" style="--i: 2"/>
+      </g>
+    </g>
+    <g class="ndv-stroke-green" fill="none">
+      <circle class="ndv-status__ring ndv-origin-center" cx="760" cy="296" r="10" stroke-width="1.5" opacity="0"/>
+      <circle class="ndv-status__ring ndv-origin-center" cx="760" cy="296" r="10" stroke-width="1.2" opacity="0" style="animation-delay: 0.18s"/>
+    </g>
+    <g class="ndv-status__ok ndv-origin-center">
+      <circle class="ndv-fill-green" cx="760" cy="296" r="10"/>
+      <path fill="none" stroke="#06231a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M755.5 296.3l3 3 6-6.3"/>
+    </g>
+    <g class="ndv-status__bars ndv-fill-green">
+      <rect x="782" y="289" width="3.5" height="14" rx="1.75" style="--i: 0"/>
+      <rect x="789.5" y="289" width="3.5" height="14" rx="1.75" style="--i: 1"/>
+      <rect x="797" y="289" width="3.5" height="14" rx="1.75" style="--i: 2"/>
+      <rect x="804.5" y="289" width="3.5" height="14" rx="1.75" style="--i: 3"/>
+      <rect x="812" y="289" width="3.5" height="14" rx="1.75" style="--i: 4"/>
+      <rect x="819.5" y="289" width="3.5" height="14" rx="1.75" style="--i: 5"/>
+      <rect x="827" y="289" width="3.5" height="14" rx="1.75" style="--i: 6"/>
+      <rect x="834.5" y="289" width="3.5" height="14" rx="1.75" style="--i: 7"/>
+      <rect x="842" y="289" width="3.5" height="14" rx="1.75" style="--i: 8"/>
+      <rect x="849.5" y="289" width="3.5" height="14" rx="1.75" style="--i: 9"/>
+      <rect x="857" y="289" width="3.5" height="14" rx="1.75" style="--i: 10"/>
+      <rect x="864.5" y="289" width="3.5" height="14" rx="1.75" style="--i: 11"/>
+      <rect x="872" y="289" width="3.5" height="14" rx="1.75" style="--i: 12"/>
+      <rect x="879.5" y="289" width="3.5" height="14" rx="1.75" style="--i: 13"/>
+    </g>
+  </g>
+
+  <!-- Wordmark -->
+  <path class="ndv-fill-ink" fill-opacity=".86" d="M1001.5 364V350H1006L1006.2 352.3H1006.4Q1007 351 1008.3 350.4Q1009.6 349.7 1011 349.7Q1012.2 349.7 1013.2 350Q1014.2 350.4 1015 351.1Q1015.7 351.8 1016.1 353Q1016.5 354.2 1016.5 355.9V364H1011.8V356.8Q1011.8 355.7 1011.6 354.9Q1011.3 354.2 1010.7 353.8Q1010.2 353.4 1009.2 353.4Q1008.3 353.4 1007.6 353.8Q1006.9 354.2 1006.6 355Q1006.2 355.7 1006.2 356.5V364ZM1024.7 364.3Q1022.9 364.3 1021.5 363.8Q1020 363.3 1019 362.4Q1018 361.4 1017.4 360.1Q1016.9 358.7 1016.9 357Q1016.9 354.7 1017.8 353.1Q1018.8 351.5 1020.5 350.6Q1022.3 349.7 1024.7 349.7Q1026.4 349.7 1027.9 350.2Q1029.3 350.7 1030.3 351.6Q1031.4 352.5 1031.9 353.9Q1032.5 355.2 1032.5 357Q1032.5 359.2 1031.5 360.8Q1030.6 362.5 1028.9 363.4Q1027.1 364.3 1024.7 364.3ZM1024.7 360.6Q1025.6 360.6 1026.3 360.2Q1027 359.8 1027.4 359Q1027.8 358.1 1027.8 357Q1027.8 356.1 1027.5 355.4Q1027.3 354.7 1026.9 354.3Q1026.5 353.8 1026 353.6Q1025.4 353.4 1024.7 353.4Q1023.7 353.4 1023 353.8Q1022.3 354.2 1022 355Q1021.6 355.8 1021.6 357Q1021.6 357.9 1021.8 358.5Q1022 359.2 1022.4 359.7Q1022.8 360.1 1023.4 360.3Q1024 360.6 1024.7 360.6ZM1038.6 364.2Q1037.2 364.2 1036.1 363.7Q1034.9 363.2 1034.1 362.3Q1033.3 361.4 1032.8 360Q1032.4 358.7 1032.4 357Q1032.4 354.7 1033.1 353.1Q1033.9 351.4 1035.3 350.6Q1036.8 349.7 1038.6 349.7Q1039.7 349.7 1040.6 350Q1041.5 350.3 1042.1 350.8Q1042.8 351.3 1043.1 352.1H1043.3V345H1048V364H1043.6L1043.4 361.9H1043.2Q1042.7 362.9 1041.5 363.6Q1040.3 364.2 1038.6 364.2ZM1040.2 360.6Q1041.2 360.6 1041.9 360.2Q1042.6 359.8 1043 359.1Q1043.3 358.3 1043.3 357.4V356.5Q1043.3 355.6 1043 354.9Q1042.6 354.2 1041.9 353.8Q1041.2 353.4 1040.3 353.4Q1039.3 353.4 1038.6 353.8Q1037.9 354.2 1037.5 355Q1037.1 355.8 1037.1 357Q1037.1 358.1 1037.5 358.9Q1037.8 359.7 1038.5 360.1Q1039.2 360.6 1040.2 360.6ZM1056.5 364.3Q1054.7 364.3 1053.3 363.8Q1051.9 363.3 1050.8 362.4Q1049.8 361.4 1049.2 360.1Q1048.7 358.7 1048.7 357Q1048.7 354.7 1049.6 353.1Q1050.6 351.5 1052.3 350.6Q1054.1 349.7 1056.5 349.7Q1058.3 349.7 1059.7 350.2Q1061.1 350.7 1062.2 351.6Q1063.2 352.5 1063.8 353.9Q1064.3 355.2 1064.3 357Q1064.3 359.2 1063.4 360.8Q1062.4 362.5 1060.7 363.4Q1058.9 364.3 1056.5 364.3ZM1056.5 360.6Q1057.5 360.6 1058.2 360.2Q1058.8 359.8 1059.2 359Q1059.6 358.1 1059.6 357Q1059.6 356.1 1059.4 355.4Q1059.2 354.7 1058.8 354.3Q1058.4 353.8 1057.8 353.6Q1057.2 353.4 1056.5 353.4Q1055.5 353.4 1054.8 353.8Q1054.2 354.2 1053.8 355Q1053.4 355.8 1053.4 357Q1053.4 357.9 1053.6 358.5Q1053.8 359.2 1054.2 359.7Q1054.6 360.1 1055.2 360.3Q1055.8 360.6 1056.5 360.6ZM1068.9 364 1063.6 350H1068.6L1070.7 357.2L1071.7 360.5H1071.9L1072.8 357.2L1075 350H1079.9L1074.6 364ZM1085.5 364.3Q1084.1 364.3 1083 363.8Q1081.8 363.3 1081 362.3Q1080.2 361.4 1079.7 360Q1079.3 358.7 1079.3 357Q1079.3 354.7 1080.1 353.1Q1080.9 351.5 1082.3 350.6Q1083.7 349.7 1085.5 349.7Q1086.7 349.7 1087.6 350Q1088.5 350.3 1089.1 350.8Q1089.8 351.4 1090.1 352.1H1090.3L1090.5 350H1095V364H1090.4L1090.3 361.9H1090.1Q1089.5 363 1088.3 363.6Q1087.1 364.3 1085.5 364.3ZM1087.1 360.6Q1088.2 360.6 1088.8 360.2Q1089.5 359.8 1089.9 359.1Q1090.2 358.3 1090.2 357.4V356.5Q1090.2 355.6 1089.9 354.9Q1089.5 354.2 1088.8 353.8Q1088.1 353.4 1087.2 353.4Q1086.2 353.4 1085.5 353.8Q1084.8 354.2 1084.4 355Q1084.1 355.9 1084.1 357Q1084.1 358.1 1084.4 358.9Q1084.8 359.7 1085.5 360.2Q1086.1 360.6 1087.1 360.6Z"/>
+  <path class="ndv-fill-blue" d="M1096.2 366.1 1106.6 345H1111.7L1101.3 366.1Z"/>
+
+  <rect class="ndv-stroke-lavender" x=".5" y=".5" width="1199" height="399" rx="15.5" fill="none" stroke-opacity=".12"/>
+</svg>
