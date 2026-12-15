@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="nodova-banner.png" alt="Nodova Studio" width="100%">
+  <img src="assets/nodova-banner.png" alt="Nodova Studio" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/nodova-mascot.svg" alt="Le point, mascotte de Nodova, veille sur trois serveurs, un site en ligne et une sauvegarde hébergée en France" width="100%">
 </p>
 
 ## Thomas Hervy--Genova
