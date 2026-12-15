@@ -1,16 +1,24 @@
-## Hi there 👋
+<p align="center">
+  <img src="nodova-banner.png" alt="Nodova Studio" width="100%">
+</p>
 
-<!--
-**ThomasHG-ndv/ThomasHG-ndv** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+## Thomas Hervy--Genova
 
-Here are some ideas to get you started:
+Cofondateur de **[Nodova Studio](https://nodova.studio)**, agence web à Metz.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+On conçoit, développe et héberge des sites et des applications web sur mesure pour les artisans, les commerces et les professions libérales. La maquette de la page d'accueil est offerte, avant toute signature.
+
+### Ce que je fais
+
+- Sites vitrines et refontes
+- Applications web sur mesure : réservation, espaces membres, back-office
+- E-commerce et automatisations
+- Hébergement en France, sauvegardes et supervision
+
+### Zone d'intervention
+
+Metz · Lorraine · Alsace · Luxembourg
+
+### Contact
+
+[nodova.studio](https://nodova.studio) · [contact@nodova.studio](mailto:contact@nodova.studio) · [LinkedIn](https://www.linkedin.com/in/thomas-hervy-genova-740733267/) · [Nodova sur LinkedIn](https://www.linkedin.com/company/nodova-studio/)
